@@ -262,7 +262,7 @@
                                                 </thead>
                                                 <tbody id="table">
                                                     @foreach ($data['tuition'] as $key => $tsy)
-                                                        @if($data['balance'][$key] != 0)
+                                                        @if((float)$data['balance'][$key] > 0)
                                                         <tr class="payment-row">
                                                             <td>{{ date("Y-m-d") }}</td>
                                                             <td>
