@@ -2581,7 +2581,7 @@ class PendaftarController extends Controller
                             ['tblclaim.program_id', $student->program],
                             ['tblclaim.student_ic', $student->ic]
                         ])
-                        ->select('tblclaim.*')->first();
+                        ->select('tblclaim.*', 'tblclaimdtl.id AS claimdtl_id')->first();
 
                     $incentive = DB::table('tblincentive')
                         ->join('tblincentive_program', 'tblincentive.id', 'tblincentive_program.incentive_id')
@@ -2635,7 +2635,7 @@ class PendaftarController extends Controller
 
                                 DB::table('tblpaymentdtl')->insert([
                                     'payment_id' => $id,
-                                    'claimDtl_id' => $icv->id,
+                                    'claimDtl_id' => $claim ? $claim->claimdtl_id : null,
                                     'claim_type_id' => 9,
                                     'amount' => $icv->amount,
                                     'add_staffID' => Auth::user()->ic,
@@ -2713,7 +2713,7 @@ class PendaftarController extends Controller
 
                                         DB::table('tblpaymentdtl')->insert([
                                             'payment_id' => $id,
-                                            'claimDtl_id' => $tbg->id,
+                                            'claimDtl_id' => $claim ? $claim->claimdtl_id : null,
                                             'claim_type_id' => 9,
                                             'amount' => $tbg->amount,
                                             'add_staffID' => Auth::user()->ic,
@@ -2776,7 +2776,7 @@ class PendaftarController extends Controller
 
                                 DB::table('tblpaymentdtl')->insert([
                                     'payment_id' => $id,
-                                    'claimDtl_id' => $icv->id,
+                                    'claimDtl_id' => $claim ? $claim->claimdtl_id : null,
                                     'claim_type_id' => 9,
                                     'amount' => $icv->amount,
                                     'add_staffID' => Auth::user()->ic,

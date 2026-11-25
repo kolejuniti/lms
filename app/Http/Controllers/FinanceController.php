@@ -1303,7 +1303,7 @@ class FinanceController extends Controller
                             ['tblclaim.program_id', $student->program],
                             ['tblclaim.student_ic', $student->ic]
                         ])
-                        ->select('tblclaim.*')->first();
+                        ->select('tblclaim.*', 'tblclaimdtl.id AS claimdtl_id')->first();
 
                     //INCENTIVE
 
@@ -1376,7 +1376,7 @@ class FinanceController extends Controller
                                     // Insert payment detail
                                     DB::table('tblpaymentdtl')->insert([
                                         'payment_id' => $id,
-                                        'claimDtl_id' => $icv->id,
+                                        'claimDtl_id' => $claim ? $claim->claimdtl_id : null,
                                         'claim_type_id' => 9,
                                         'amount' => $icv->amount,
                                         'add_staffID' => $staffId,
@@ -1477,7 +1477,7 @@ class FinanceController extends Controller
                                 // Create payment detail record
                                 DB::table('tblpaymentdtl')->insert([
                                     'payment_id' => $paymentId,
-                                    'claimDtl_id' => $tbg->id,
+                                    'claimDtl_id' => $claim ? $claim->claimdtl_id : null,
                                     'claim_type_id' => 9,
                                     'amount' => $tbg->amount,
                                     'add_staffID' => $userIC,
@@ -1544,7 +1544,7 @@ class FinanceController extends Controller
 
                             DB::table('tblpaymentdtl')->insert([
                                 'payment_id' => $id,
-                                'claimDtl_id' => $icv->id,
+                                'claimDtl_id' => $claim ? $claim->claimdtl_id : null,
                                 'claim_type_id' => 9,
                                 'amount' => $icv->amount,
                                 'add_staffID' => Auth::user()->ic,
@@ -1808,7 +1808,8 @@ class FinanceController extends Controller
             ->join('tblstudentclaim', 'tblclaimdtl.claim_package_id', 'tblstudentclaim.id')
             ->where('tblclaim.student_ic', $request->student)
             ->where('tblclaim.program_id', $data['student']->progid)
-            ->where('tblclaim.process_status_id', 2)->where('tblclaim.process_type_id', '!=', 5)
+            ->where('tblclaim.process_status_id', 2)
+            ->where('tblclaim.process_type_id', '!=', 5)
             ->select('tblclaimdtl.*', 'tblclaim.session_id', 'tblclaim.semester_id', 'tblstudentclaim.name')->get();
 
         foreach ($data['tuition'] as $key => $tsy) {
