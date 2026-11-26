@@ -5731,7 +5731,17 @@ class AR_Controller extends Controller
                 $data['session'] = DB::table('sessions')->where('SessionID', $datas->session)->first();
                 $data['semester'] = $datas->semester;
 
-                $data['status'] = DB::table('transcript_status')->get();
+                $data['status'] = DB::table('transcript_status')
+                    ->orderByRaw("CASE 
+                        WHEN status_name = 'CEMERLANG' THEN 1 
+                        WHEN status_name = 'BAIK' THEN 2 
+                        WHEN status_name = 'LULUS' THEN 3 
+                        WHEN status_name = 'AMARAN' THEN 4 
+                        WHEN status_name = 'PERCUBAAN' THEN 5 
+                        WHEN status_name = 'GAGAL BERHENTI' THEN 6 
+                        WHEN status_name = 'TIDAK LENGKAP' THEN 7 
+                        ELSE 8 END")
+                    ->get();
 
                 // Initializing total counts array
                 $data['total'] = array_fill(0, count($data['status']), 0);

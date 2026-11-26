@@ -262,6 +262,12 @@ tr:hover {
                             </tr>
                             @endforeach
                         </tbody>
+                        <tfoot>
+                            <tr>
+                                <th>JUMLAH</th>
+                                <th>{{ array_sum($data['total']) }}</th>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
                 <!-- /.card-body -->
