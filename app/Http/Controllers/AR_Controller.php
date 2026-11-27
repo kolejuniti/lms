@@ -5585,41 +5585,15 @@ class AR_Controller extends Controller
                 ->orderBy('ca1.classdate');
         };
 
-        $data['absent'] = $baseQuery()->get()->all();
+        $rawAbsent = $baseQuery()->get();
 
-        //dd(collect($data['absent']));
+        $totalAbsentHours = 0;
+        foreach ($rawAbsent as $item) {
+            $diff = Carbon::parse($item->classend)->diffInHours(Carbon::parse($item->classdate));
+            $totalAbsentHours += ($diff > 0) ? $diff : ($item->total_hours ?? 0);
+        }
 
-        // if ($data['warning']->warning == 1) {
-        //     $data['absent'] = $baseQuery()->take($data['warning']->course_credit)->get();
-        // } elseif ($data['warning']->warning == 2) {
-        //     $data['absent'] = $baseQuery()->take($data['warning']->course_credit*2)->get();
-        // } elseif ($data['warning']->warning == 3) {
-        //     $data['absent'] = $baseQuery()->take($data['warning']->course_credit*3)->get();
-        // }
-
-        //dd($data['absent']);
-
-        // $data['date'] = $data['absent']->map(function ($item) {
-        //     // Extracting the date part from 'classdate'
-        //     return Carbon::parse($item->classdate)->format('Y-m-d');
-        // });
-
-        // $data['day'] = $data['absent']->map(function ($item) {
-        //     // Extracting the date and day name from 'classdate'
-        //     return Carbon::parse($item->classdate)->format('l');
-        // });
-
-        // $data['time1'] = $data['absent']->map(function ($item) {
-        //     // Extracting the time part from 'classdate' and converting it to 12-hour format
-        //     return Carbon::parse($item->classdate)->format('h:i A');
-
-        // });
-
-        // $data['time2'] = $data['absent']->map(function ($item) {
-        //     // Extracting the time part from 'classdate' and converting it to 12-hour format
-        //     return Carbon::parse($item->classend)->format('h:i A');
-
-        // });
+        $data['absent'] = $rawAbsent->all();
 
         // Set Carbon's locale to Malay
         Carbon::setLocale('ms');
@@ -5639,6 +5613,21 @@ class AR_Controller extends Controller
 
         $data['courseCredit'] = DB::table('subjek')->where('id', $data['warning']->subID)
             ->select('course_credit', DB::raw('(course_credit * 14) as total'))->first();
+
+        $totalCourseHours = (int) ($data['courseCredit']->total ?? ($data['courseCredit']->course_credit * 14));
+        $balanceAttendance = max(0, $totalCourseHours - $totalAbsentHours);
+        $percentageAttendance = ($totalCourseHours > 0) ? round(($balanceAttendance / $totalCourseHours) * 100, 2) : 0;
+
+        // Override with dynamically calculated values so the letter displays accurate attendance
+        $data['warning']->balance_attendance = $balanceAttendance;
+        $data['warning']->percentage_attendance = $percentageAttendance;
+
+        DB::table('tblstudent_warning')
+            ->where('id', $data['warning']->id)
+            ->update([
+                'balance_attendance' => $balanceAttendance,
+                'percentage_attendance' => $percentageAttendance,
+            ]);
 
         // Now $data['time2'] is a collection containing the dates with their respective day names
         // To see the result

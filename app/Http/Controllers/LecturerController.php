@@ -1824,6 +1824,20 @@ class LecturerController extends Controller
                                 // Cleanup: Delete the temporary PDF
                                 // unlink($pdfPath);
 
+                            } else {
+                                $percentage = ($total_absent / $course_credit->total) * 100;
+
+                                DB::table('tblstudent_warning')
+                                    ->where([
+                                        ['student_ic', $abs],
+                                        ['groupid', $group[0]],
+                                        ['groupname', $group[1]],
+                                        ['warning', 1]
+                                    ])
+                                    ->update([
+                                        'balance_attendance' => $total_absent,
+                                        'percentage_attendance' => $percentage
+                                    ]);
                             }
                         } elseif (DB::table('tblstudent_warning')->where([['student_ic', $abs], ['groupid', $group[0]], ['groupname', $group[1]]])->count() == 2) {
 
@@ -1875,6 +1889,20 @@ class LecturerController extends Controller
                                 // Cleanup: Delete the temporary PDF
                                 // unlink($pdfPath);
 
+                            } else {
+                                $percentage = ($total_absent / $course_credit->total) * 100;
+
+                                DB::table('tblstudent_warning')
+                                    ->where([
+                                        ['student_ic', $abs],
+                                        ['groupid', $group[0]],
+                                        ['groupname', $group[1]],
+                                        ['warning', 2]
+                                    ])
+                                    ->update([
+                                        'balance_attendance' => $total_absent,
+                                        'percentage_attendance' => $percentage
+                                    ]);
                             }
                         }
                     } else {

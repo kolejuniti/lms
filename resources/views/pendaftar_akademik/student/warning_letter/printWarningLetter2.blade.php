@@ -150,7 +150,7 @@ use Carbon\Carbon;
                         <td class="text-center">{{ $abs['day'] }}</td>
                         <td class="text-center">{{ $abs['time1'] }} – {{ $abs['time2'] }}</td>
                         @if($key+1 == 1)
-                        <td rowspan="{{ count($data['absent']) }}" class="text-center">{{ $data['warning']->balance_attendance }}/{{ $data['courseCredit']->total }} <br>{{ $data['warning']->percentage_attendance }}% </td>
+                        <td rowspan="{{ count($data['absent']) }}" class="text-center">{{ $data['warning']->balance_attendance }}/{{ $data['courseCredit']->total }} <br>{{ number_format((float) $data['warning']->percentage_attendance, 2) }}% </td>
                         @endif
                     </tr>
                     @endforeach
