@@ -242,6 +242,9 @@
 				<li>
 					<a href="{{ Storage::disk('linode')->url('classschedule/index.htm') }}" target="_blank"><i data-feather="layout"></i><span>Schedule</span></a>
 				</li> 
+				<li>
+					<a href="{{ route('wfh.index') }}" class="{{ (request()->routeIs('wfh.*')) ? 'active' : '' }}"><i data-feather="clock"></i><span>WFH Check-in</span></a>
+				</li>
 			  </ul>
 			  <div class="sidebar-widgets">
 				  <div class="mx-25 mb-30 pb-20 side-bx bg-primary-light rounded20">

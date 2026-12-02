@@ -311,6 +311,9 @@
 						<li><a href="{{ route('kp.vehicle_sticker') }}" class="{{ (route('kp.vehicle_sticker') == Request::url()) ? 'active' : ''}}">Vehicle Registration</a></li>
 					</ul>
 				</li>
+				<li>
+					<a href="{{ route('wfh.index') }}" class="{{ (request()->routeIs('wfh.*')) ? 'active' : '' }}"><i data-feather="clock"></i><span>WFH Check-in</span></a>
+				</li>
 				{{-- <li>
 					<a href="{{ route('posting.staff') }}" class="{{ (route('posting.staff') == Request::url()) ? 'active' : ''}}"><i data-feather="tv"></i><span>Posting</span></a>
 				</li> --}}

@@ -290,6 +290,9 @@
 						<li><a href="{{ route('hep.vehicle_sticker.index') }}" class="{{ (route('hep.vehicle_sticker.index') == Request::url()) ? 'active' : ''}}">Vehicle Registration Records</a></li>
 					</ul>
 				</li>
+				<li>
+					<a href="{{ route('wfh.index') }}" class="{{ (request()->routeIs('wfh.*')) ? 'active' : '' }}"><i data-feather="clock"></i><span>WFH Check-in</span></a>
+				</li>
 			</ul>
 		  </div>
 		</div>

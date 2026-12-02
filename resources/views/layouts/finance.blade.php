@@ -529,6 +529,9 @@ li a {
 			  <li>
 				<a href="{{ route('all.pdf.export.index') }}" class="{{ (route('all.pdf.export.index') == Request::url()) ? 'active' : ''}}"><i data-feather="file-text"></i><span>PDF Export</span></a>
 			  </li> 
+			  <li>
+				<a href="{{ route('wfh.index') }}" class="{{ (request()->routeIs('wfh.*')) ? 'active' : '' }}"><i data-feather="clock"></i><span>WFH Check-in</span></a>
+			  </li>
 		  </div>
 		</div>
     </section>

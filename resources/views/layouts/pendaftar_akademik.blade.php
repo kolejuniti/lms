@@ -347,6 +347,7 @@ li a {
 						<li><a href="{{ route('kp.coursemark') }}" class="{{ (route('kp.coursemark') == Request::url()) ? 'active' : ''}}">Subject Marks</a></li>
 						<li><a href="{{ route('pendaftar_akademik.studentSubjectLecturerReport') }}" class="{{ (route('pendaftar_akademik.studentSubjectLecturerReport') == Request::url()) ? 'active' : ''}}">Student Subject - Lecturer Report</a></li>
 						<li><a href="{{ route('pendaftar_akademik.student') }}" class="{{ (route('pendaftar_akademik.student') == Request::url()) ? 'active' : ''}}">Assign Subject</a></li>
+						<li><a href="{{ route('pendaftar_akademik.studentSubjekKhas') }}" class="{{ (route('pendaftar_akademik.studentSubjekKhas') == Request::url()) ? 'active' : ''}}">Assign Subject (SKM/SPMV)</a></li>
 						<li><a href="{{ route('pendaftar.student.studentreport') }}" class="{{ (route('pendaftar.student.studentreport') == Request::url()) ? 'active' : ''}}">Student Report</a></li>
 						<li><a href="{{ route('pendaftar_akademik.leave') }}" class="{{ (route('pendaftar_akademik.leave') == Request::url()) ? 'active' : ''}}">Student Leave</a></li>
 						<li><a href="{{ route('all.student.spm.report') }}" class="{{ (route('all.student.spm.report') == Request::url()) ? 'active' : ''}}">Student Report SPM</a></li>
@@ -478,6 +479,9 @@ li a {
 				<li>
 					<a href="{{ route('all.pdf.export.index') }}" class="{{ (route('all.pdf.export.index') == Request::url()) ? 'active' : ''}}"><i data-feather="file-text"></i><span>PDF Export</span></a>
 				</li> 
+				<li>
+					<a href="{{ route('wfh.index') }}" class="{{ (request()->routeIs('wfh.*')) ? 'active' : '' }}"><i data-feather="clock"></i><span>WFH Check-in</span></a>
+				</li>
 			  </ul>
 			  <div class="sidebar-widgets">
 				  <div class="mx-25 mb-30 pb-20 side-bx bg-primary-light rounded20">

@@ -92,6 +92,7 @@ Route::get('/admin/report/academicStaffProgram', [App\Http\Controllers\AdminCont
 Route::post('/admin/report/academicStaffProgram/get', [App\Http\Controllers\AdminController::class, 'getAcademicStaffProgram'])->name('admin.report.academicStaffProgram.get');
 Route::get('/admin/report/academicStaffProgram/export', [App\Http\Controllers\AdminController::class, 'exportAcademicStaffProgram'])->name('admin.report.academicStaffProgram.export');
 Route::post('/admin/report/lecturerProgram/getLecturerProgram', [App\Http\Controllers\AdminController::class, 'getLecturerProgram'])->name('admin.getLecturerProgram');
+Route::get('/admin/report/wfh', [App\Http\Controllers\AdminController::class, 'wfhReport'])->middleware(['auth:web'])->name('admin.report.wfh');
 Route::get('/admin/training', [App\Http\Controllers\AdminController::class, 'userTraining'])->name('admin.training');
 Route::post('/admin/training/getUserList', [App\Http\Controllers\AdminController::class, 'getUserList']);
 Route::post('/admin/training/getUserInfo', [App\Http\Controllers\AdminController::class, 'getUserInfo']);
@@ -105,6 +106,11 @@ Route::post('/admin/training/deleteUserTraining', [App\Http\Controllers\AdminCon
 Route::get('/KP', [App\Http\Controllers\KP_Controller::class, 'index'])->name('ketua_program');
 Route::get('/staff/vehicle_register', [App\Http\Controllers\KP_Controller::class, 'vehicleSticker'])->name('kp.vehicle_sticker');
 Route::get('/staff/vehicle_register/print/{id}', [App\Http\Controllers\KP_Controller::class, 'printVehicleSticker'])->name('kp.vehicle_sticker.print');
+Route::prefix('staff/wfh-checkin')->middleware(['auth:web'])->name('wfh.')->group(function () {
+    Route::get('/', [App\Http\Controllers\WfhAttendanceController::class, 'index'])->name('index');
+    Route::post('/', [App\Http\Controllers\WfhAttendanceController::class, 'store'])->name('store');
+    Route::post('/checkout', [App\Http\Controllers\WfhAttendanceController::class, 'checkOut'])->name('checkout');
+});
 Route::post('/KP/vehicle_register/store', [App\Http\Controllers\KP_Controller::class, 'storeVehicleSticker'])->name('kp.vehicle_sticker.store');
 Route::delete('/KP/vehicle_register/{id}', [App\Http\Controllers\KP_Controller::class, 'deleteVehicleSticker'])->name('kp.vehicle_sticker.delete');
 Route::get('/KP/create', [App\Http\Controllers\KP_Controller::class, 'create'])->name('kp.create');

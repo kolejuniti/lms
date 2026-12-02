@@ -59,4 +59,12 @@ class User extends Authenticatable
         return $this->hasMany(subject::class, 'user_ic', 'ic');
     }
 
+    /**
+     * Staff WFH daily check-in records linked via IC number.
+     */
+    public function wfhAttendances()
+    {
+        return $this->hasMany(WfhAttendance::class, 'user_ic', 'ic');
+    }
+
 }

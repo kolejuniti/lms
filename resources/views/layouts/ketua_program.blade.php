@@ -438,6 +438,9 @@ $theme = DB::table('user_setting')->where('user_ic', Auth::user()->ic)->first();
 								<li><a href="{{ route('kp.vehicle_sticker') }}" class="{{ (route('kp.vehicle_sticker') == Request::url()) ? 'active' : ''}}">Vehicle Registration</a></li>
 							</ul>
 						</li>
+						<li>
+							<a href="{{ route('wfh.index') }}" class="{{ (request()->routeIs('wfh.*')) ? 'active' : '' }}"><i data-feather="clock"></i><span>WFH Check-in</span></a>
+						</li>
 						</ul>
 						<!-- <div class="sidebar-widgets">
 							<div class="mx-25 mb-30 pb-20 side-bx bg-primary-light rounded20">

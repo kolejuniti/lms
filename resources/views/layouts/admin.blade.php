@@ -324,6 +324,18 @@
 					<a href="/all/massage/user"><i data-feather="message-square"></i><span>Message</span></a>
 				</li> 
 
+				<li class="treeview {{ (request()->routeIs('wfh.*') || request()->routeIs('admin.report.wfh*')) ? 'active' : '' }}">
+					<a href="#"><i data-feather="clock"></i><span>WFH</span>
+						<span class="pull-right-container">
+							<i class="fa fa-angle-left pull-right"></i>
+						</span>
+					</a>
+					<ul class="treeview-menu treeview-menu-visible" id="treeview-menu-visible">
+						<li><a href="{{ route('wfh.index') }}" class="{{ (request()->routeIs('wfh.*')) ? 'active' : '' }}">WFH Check-in</a></li>
+						<li><a href="{{ route('admin.report.wfh') }}" class="{{ (request()->routeIs('admin.report.wfh*')) ? 'active' : '' }}">WFH Report</a></li>
+					</ul>
+				</li>
+
 				{{-- <li>
 					<a href="{{ Storage::disk('linode')->url('classschedule/index.htm') }}" target="_blank"><i data-feather="layout"></i><span>Timetable</span></a>
 				</li>  --}}

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\WfhAttendance;
 use App\Models\subject;
 use App\Models\student;
 use Illuminate\Support\Facades\Storage;
@@ -2753,5 +2754,64 @@ class AdminController extends Controller
         }
 
         return view('admin.report.getLecturerProgram', ['data' => ['lecturers' => []]]);
+    }
+
+    /**
+     * Display the HR / Admin WFH attendance report with user and date-range filters.
+     */
+    public function wfhReport(Request $request)
+    {
+        $authUser = Auth::guard('web')->user();
+
+        if (!$authUser instanceof User || ($authUser->status ?? 'ACTIVE') === 'NOTACTIVE' || $authUser->usrtype !== 'ADM') {
+            abort(403, 'Only Admin / HR users are authorized to view the WFH report.');
+        }
+
+        if (!Session::get('User')) {
+            Session::put('User', $authUser);
+        }
+
+        $filters = $request->validate([
+            'user_ic' => ['nullable', 'string', 'max:255'],
+            'date_from' => ['nullable', 'date_format:Y-m-d'],
+            'date_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:date_from'],
+        ]);
+
+        $users = User::whereNotNull('ic')
+            ->where('ic', '!=', '')
+            ->orderBy('name')
+            ->get(['ic', 'name', 'usrtype']);
+
+        $query = WfhAttendance::query()
+            ->leftJoin('users', 'wfh_attendances.user_ic', '=', 'users.ic')
+            ->select('wfh_attendances.*', 'users.name as user_name');
+
+        if (!empty($filters['user_ic'])) {
+            $query->where('wfh_attendances.user_ic', $filters['user_ic']);
+        }
+
+        if (!empty($filters['date_from'])) {
+            $query->where('wfh_attendances.attendance_date', '>=', $filters['date_from']);
+        }
+
+        if (!empty($filters['date_to'])) {
+            $query->where('wfh_attendances.attendance_date', '<=', $filters['date_to']);
+        }
+
+        $attendances = $query
+            ->orderByDesc('wfh_attendances.attendance_date')
+            ->orderByDesc('wfh_attendances.check_in_at')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.report.wfh', [
+            'users' => $users,
+            'attendances' => $attendances,
+            'filters' => [
+                'user_ic' => $filters['user_ic'] ?? '',
+                'date_from' => $filters['date_from'] ?? '',
+                'date_to' => $filters['date_to'] ?? '',
+            ],
+        ]);
     }
 }
