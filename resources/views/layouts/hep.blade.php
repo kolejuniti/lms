@@ -293,6 +293,9 @@
 				<li>
 					<a href="{{ route('wfh.index') }}" class="{{ (request()->routeIs('wfh.*')) ? 'active' : '' }}"><i data-feather="clock"></i><span>WFH Check-in</span></a>
 				</li>
+				<li>
+					<a href="{{ route('staff.training.index') }}" class="{{ (request()->routeIs('staff.training.*')) ? 'active' : '' }}"><i data-feather="award"></i><span>My Training</span></a>
+				</li>
 			</ul>
 		  </div>
 		</div>

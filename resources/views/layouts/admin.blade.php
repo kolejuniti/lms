@@ -335,6 +335,9 @@
 						<li><a href="{{ route('admin.report.wfh') }}" class="{{ (request()->routeIs('admin.report.wfh*')) ? 'active' : '' }}">WFH Report</a></li>
 					</ul>
 				</li>
+				<li>
+					<a href="{{ route('staff.training.index') }}" class="{{ (request()->routeIs('staff.training.*')) ? 'active' : '' }}"><i data-feather="award"></i><span>My Training</span></a>
+				</li>
 
 				{{-- <li>
 					<a href="{{ Storage::disk('linode')->url('classschedule/index.htm') }}" target="_blank"><i data-feather="layout"></i><span>Timetable</span></a>

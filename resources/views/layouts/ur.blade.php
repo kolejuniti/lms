@@ -314,6 +314,9 @@
 				<li>
 					<a href="{{ route('wfh.index') }}" class="{{ (request()->routeIs('wfh.*')) ? 'active' : '' }}"><i data-feather="clock"></i><span>WFH Check-in</span></a>
 				</li>
+				<li>
+					<a href="{{ route('staff.training.index') }}" class="{{ (request()->routeIs('staff.training.*')) ? 'active' : '' }}"><i data-feather="award"></i><span>My Training</span></a>
+				</li>
 				{{-- <li>
 					<a href="{{ route('posting.staff') }}" class="{{ (route('posting.staff') == Request::url()) ? 'active' : ''}}"><i data-feather="tv"></i><span>Posting</span></a>
 				</li> --}}

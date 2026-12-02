@@ -111,6 +111,13 @@ Route::prefix('staff/wfh-checkin')->middleware(['auth:web'])->name('wfh.')->grou
     Route::post('/', [App\Http\Controllers\WfhAttendanceController::class, 'store'])->name('store');
     Route::post('/checkout', [App\Http\Controllers\WfhAttendanceController::class, 'checkOut'])->name('checkout');
 });
+Route::prefix('staff/training')->middleware(['auth:web'])->name('staff.training.')->group(function () {
+    Route::get('/', [App\Http\Controllers\StaffTrainingController::class, 'index'])->name('index');
+    Route::post('/', [App\Http\Controllers\StaffTrainingController::class, 'store'])->name('store');
+    Route::get('/{id}', [App\Http\Controllers\StaffTrainingController::class, 'show'])->whereNumber('id')->name('show');
+    Route::patch('/{id}', [App\Http\Controllers\StaffTrainingController::class, 'update'])->whereNumber('id')->name('update');
+    Route::delete('/{id}', [App\Http\Controllers\StaffTrainingController::class, 'destroy'])->whereNumber('id')->name('destroy');
+});
 Route::post('/KP/vehicle_register/store', [App\Http\Controllers\KP_Controller::class, 'storeVehicleSticker'])->name('kp.vehicle_sticker.store');
 Route::delete('/KP/vehicle_register/{id}', [App\Http\Controllers\KP_Controller::class, 'deleteVehicleSticker'])->name('kp.vehicle_sticker.delete');
 Route::get('/KP/create', [App\Http\Controllers\KP_Controller::class, 'create'])->name('kp.create');
