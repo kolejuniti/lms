@@ -549,6 +549,58 @@
             });
         }
 
+        function computeCpdPoint(startDateStr, endDateStr, startTimeStr, endTimeStr) {
+            if (!startDateStr || !endDateStr || !startTimeStr || !endTimeStr) {
+                return null;
+            }
+
+            var startParts = startDateStr.split('-').map(Number);
+            var endParts = endDateStr.split('-').map(Number);
+            if (startParts.length !== 3 || endParts.length !== 3) {
+                return null;
+            }
+
+            var startUtc = Date.UTC(startParts[0], startParts[1] - 1, startParts[2]);
+            var endUtc = Date.UTC(endParts[0], endParts[1] - 1, endParts[2]);
+            if (isNaN(startUtc) || isNaN(endUtc) || endUtc < startUtc) {
+                return null;
+            }
+
+            var days = Math.round((endUtc - startUtc) / 86400000) + 1;
+
+            var startTimeParts = startTimeStr.split(':').map(Number);
+            var endTimeParts = endTimeStr.split(':').map(Number);
+            if (startTimeParts.length < 2 || endTimeParts.length < 2) {
+                return null;
+            }
+
+            var startMinutes = startTimeParts[0] * 60 + startTimeParts[1];
+            var endMinutes = endTimeParts[0] * 60 + endTimeParts[1];
+            if (isNaN(startMinutes) || isNaN(endMinutes) || endMinutes < startMinutes) {
+                return null;
+            }
+
+            var hoursPerDay = (endMinutes - startMinutes) / 60;
+            return Math.round(hoursPerDay * days * 100) / 100;
+        }
+
+        function bindCpdAutoFill(startDateSel, endDateSel, startTimeSel, endTimeSel, cpdSel) {
+            var recalculate = function () {
+                var cpd = computeCpdPoint(
+                    $(startDateSel).val(),
+                    $(endDateSel).val(),
+                    $(startTimeSel).val(),
+                    $(endTimeSel).val()
+                );
+
+                if (cpd !== null) {
+                    $(cpdSel).val(cpd);
+                }
+            };
+
+            $(startDateSel + ', ' + endDateSel + ', ' + startTimeSel + ', ' + endTimeSel).on('input change', recalculate);
+        }
+
         $('#start_date').on('change', function () {
             var val = $(this).val();
             if (val && val.length >= 4) {
@@ -558,6 +610,16 @@
                 $('#end_date').val(val);
             }
         });
+
+        $('#edit_start_date').on('change', function () {
+            var val = $(this).val();
+            if (val && val.length >= 4) {
+                $('#edit_year').val(val.substring(0, 4));
+            }
+        });
+
+        bindCpdAutoFill('#start_date', '#end_date', '#start_time', '#end_time', '#cpd_point');
+        bindCpdAutoFill('#edit_start_date', '#edit_end_date', '#edit_start_time', '#edit_end_time', '#edit_cpd_point');
 
         $(document).on('click', '.edit-training-btn', function () {
             var btn = $(this);

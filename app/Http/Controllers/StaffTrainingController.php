@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\UserTraining;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class StaffTrainingController extends Controller
 {
@@ -130,6 +132,24 @@ class StaffTrainingController extends Controller
     }
 
     /**
+     * Calculate CPD points from inclusive training days and daily hours, rounded to 2 decimal places.
+     */
+    public static function calculateCpdPoint(string $startDate, string $endDate, string $startTime, string $endTime): string
+    {
+        $startDay = Carbon::parse($startDate)->startOfDay();
+        $endDay = Carbon::parse($endDate)->startOfDay();
+        $days = $startDay->diffInDays($endDay) + 1;
+
+        [$startHour, $startMinute] = array_map('intval', explode(':', substr($startTime, 0, 5)));
+        [$endHour, $endMinute] = array_map('intval', explode(':', substr($endTime, 0, 5)));
+
+        $minutesPerDay = max(0, ($endHour * 60 + $endMinute) - ($startHour * 60 + $startMinute));
+        $cpd = round(($minutesPerDay / 60) * $days, 2);
+
+        return rtrim(rtrim(number_format($cpd, 2, '.', ''), '0'), '.') ?: '0';
+    }
+
+    /**
      * Validate training form inputs.
      */
     private function validateTraining(Request $request): array
@@ -143,7 +163,7 @@ class StaffTrainingController extends Controller
             'start_time' => ['required', 'regex:/^\d{2}:\d{2}(:\d{2})?$/'],
             'end_time' => ['required', 'regex:/^\d{2}:\d{2}(:\d{2})?$/'],
             'year' => ['required', 'digits:4', 'integer', 'min:1900', 'max:2100'],
-            'cpd_point' => ['required', 'numeric', 'min:0'],
+            'cpd_point' => ['nullable', 'numeric', 'min:0'],
         ], [
             'training_type.in' => 'Please select a valid training mode.',
             'end_date.after_or_equal' => 'End date must be on or after the start date.',
@@ -151,13 +171,19 @@ class StaffTrainingController extends Controller
             'end_time.regex' => 'End time must be a valid time (HH:MM).',
         ]);
 
-        if (
-            $validated['start_date'] === $validated['end_date']
-            && substr($validated['end_time'], 0, 5) < substr($validated['start_time'], 0, 5)
-        ) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'end_time' => ['End time must be on or after start time when start and end dates are the same.'],
+        if (substr($validated['end_time'], 0, 5) < substr($validated['start_time'], 0, 5)) {
+            throw ValidationException::withMessages([
+                'end_time' => ['End time must be on or after start time.'],
             ]);
+        }
+
+        if (!isset($validated['cpd_point']) || $validated['cpd_point'] === '') {
+            $validated['cpd_point'] = self::calculateCpdPoint(
+                $validated['start_date'],
+                $validated['end_date'],
+                $validated['start_time'],
+                $validated['end_time']
+            );
         }
 
         return $validated;
