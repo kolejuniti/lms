@@ -177,7 +177,7 @@ class WfhAttendanceController extends Controller
     }
 
     /**
-     * Record a single daily WFH check-out after 17:45 for the authenticated staff member.
+     * Record a single daily WFH check-out after 13:00 for the authenticated staff member.
      */
     public function checkOut(Request $request)
     {
@@ -194,7 +194,7 @@ class WfhAttendanceController extends Controller
         if (!WfhAttendance::canCheckOutAt($now)) {
             return redirect()
                 ->route('wfh.index')
-                ->with('warning', 'Check-out is only allowed from 05:45 PM onwards.');
+                ->with('warning', 'Check-out is only allowed from 01:00 PM onwards.');
         }
 
         $todayDate = $now->toDateString();

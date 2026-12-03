@@ -57,12 +57,12 @@ class WfhAttendance extends Model
     }
 
     /**
-     * Check whether check-out is allowed at the given timestamp (>= 17:45 Asia/Kuala_Lumpur).
+     * Check whether check-out is allowed at the given timestamp (>= 13:00 Asia/Kuala_Lumpur).
      */
     public static function canCheckOutAt(Carbon $time): bool
     {
         $localTime = $time->copy()->timezone(self::TIMEZONE);
-        $checkOutOpen = $localTime->copy()->setTime(17, 45, 0);
+        $checkOutOpen = $localTime->copy()->setTime(13, 0, 0);
 
         return $localTime->greaterThanOrEqualTo($checkOutOpen);
     }

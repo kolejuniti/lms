@@ -158,7 +158,7 @@
                                     <div class="mt-3 text-muted fs-12">
                                         <i class="fa fa-info-circle me-1"></i>
                                         Check-in opens at <strong>08:00 AM</strong> (On Time: 08:00 AM – 08:30 AM; Late after 08:30 AM).
-                                        Check-out is available from <strong>05:45 PM</strong> onwards.
+                                        Check-out is available from <strong>01:00 PM</strong> onwards.
                                     </div>
                                 </div>
 
@@ -211,7 +211,7 @@
                                                 @elseif (!$hasCheckedIn)
                                                     Please check in first before checking out.
                                                 @elseif (!$canCheckOutNow)
-                                                    Check-out is available from 05:45 PM onwards.
+                                                    Check-out is available from 01:00 PM onwards.
                                                 @else
                                                     Click CHECK OUT to record your WFH check-out.
                                                 @endif
