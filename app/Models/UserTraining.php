@@ -25,4 +25,9 @@ class UserTraining extends Model
         'year',
         'cpd_point',
     ];
+
+    public function survey()
+    {
+        return $this->hasOne(TrainingSurvey::class, 'tbluser_training_id', 'id');
+    }
 }

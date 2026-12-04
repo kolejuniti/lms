@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\TrainingSurvey;
 use App\Models\User;
 use App\Models\UserTraining;
 use Carbon\Carbon;
@@ -34,7 +35,8 @@ class StaffTrainingController extends Controller
             Session::put('User', $user);
         }
 
-        $trainings = UserTraining::where('user_ic', $user->ic)
+        $trainings = UserTraining::with('survey')
+            ->where('user_ic', $user->ic)
             ->orderByDesc('year')
             ->orderByDesc('start_date')
             ->orderByDesc('id')
@@ -44,6 +46,7 @@ class StaffTrainingController extends Controller
             'user' => $user,
             'trainings' => $trainings,
             'trainingTypes' => self::TRAINING_TYPES,
+            'surveySections' => TrainingSurvey::sections(),
             'totalCpdPoints' => $trainings->sum(fn ($item) => (float) ($item->cpd_point ?? 0)),
         ]);
     }
@@ -118,6 +121,7 @@ class StaffTrainingController extends Controller
         $user = $this->authenticatedActiveStaffWithIc();
 
         $training = $this->findOwnedTrainingOrFail($id, $user->ic);
+        $training->survey()->delete();
         $training->delete();
 
         if ($request->expectsJson()) {
@@ -129,6 +133,49 @@ class StaffTrainingController extends Controller
         return redirect()
             ->route('staff.training.index')
             ->with('success', 'Training record has been deleted successfully.');
+    }
+
+    /**
+     * Return a training's existing survey (if any) for the authenticated staff member.
+     */
+    public function showSurvey($id)
+    {
+        $user = $this->authenticatedActiveStaffWithIc();
+
+        $training = $this->findOwnedTrainingOrFail($id, $user->ic);
+
+        return response()->json([
+            'training' => $training,
+            'survey' => $training->survey,
+        ]);
+    }
+
+    /**
+     * Store or update the Penilaian survey for an owned training record.
+     */
+    public function storeSurvey(Request $request, $id)
+    {
+        $user = $this->authenticatedActiveStaffWithIc();
+
+        $training = $this->findOwnedTrainingOrFail($id, $user->ic);
+
+        $validated = $this->validateSurvey($request);
+
+        $survey = TrainingSurvey::updateOrCreate(
+            ['tbluser_training_id' => $training->id],
+            $validated
+        );
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Success',
+                'data' => $survey,
+            ]);
+        }
+
+        return redirect()
+            ->route('staff.training.index')
+            ->with('success', 'Penilaian latihan berjaya disimpan.');
     }
 
     /**
@@ -187,6 +234,34 @@ class StaffTrainingController extends Controller
         }
 
         return $validated;
+    }
+
+    /**
+     * Validate Penilaian survey inputs using the shared section definitions.
+     */
+    private function validateSurvey(Request $request): array
+    {
+        $rules = [];
+
+        foreach (TrainingSurvey::sections() as $section) {
+            foreach ($section['questions'] as $question) {
+                $field = $question['field'];
+                $fieldRules = [$question['required'] ? 'required' : 'nullable'];
+
+                if ($question['type'] === 'radio') {
+                    $fieldRules[] = Rule::in($question['options']);
+                } elseif ($question['type'] === 'text') {
+                    $fieldRules[] = 'string';
+                    $fieldRules[] = 'max:255';
+                } else {
+                    $fieldRules[] = 'string';
+                }
+
+                $rules[$field] = $fieldRules;
+            }
+        }
+
+        return $request->validate($rules);
     }
 
     /**

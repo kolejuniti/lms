@@ -19,6 +19,7 @@
     $layout = $layoutMap[$userType] ?? 'layouts.ketua_program';
     $isCreateOld = old('_form_type') === 'create';
     $isEditOld = old('_form_type') === 'edit';
+    $isSurveyOld = old('_form_type') === 'survey';
     $formattedTotalCpd = rtrim(rtrim(number_format($totalCpdPoints, 2, '.', ''), '0'), '.');
 @endphp
 
@@ -288,6 +289,19 @@
                                                     <td class="text-center text-nowrap">
                                                         <button
                                                             type="button"
+                                                            class="btn {{ $tr->survey ? 'btn-success' : 'btn-warning' }} btn-sm mr-1 survey-training-btn"
+                                                            data-id="{{ $tr->id }}"
+                                                            data-training-name="{{ $tr->training_name }}"
+                                                            data-organizer="{{ $tr->organizer }}"
+                                                            data-start-date="{{ $tr->start_date }}"
+                                                            data-end-date="{{ $tr->end_date }}"
+                                                            data-survey='@json($tr->survey)'
+                                                        >
+                                                            <i class="ti-clipboard"></i> Penilaian
+                                                        </button>
+
+                                                        <button
+                                                            type="button"
                                                             class="btn btn-info btn-sm mr-1 edit-training-btn"
                                                             data-id="{{ $tr->id }}"
                                                             data-training-name="{{ $tr->training_name }}"
@@ -512,6 +526,128 @@
         </div>
     </div>
 </div>
+
+<div id="surveyTrainingModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="surveyTrainingModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <form
+                id="surveyTrainingForm"
+                action="{{ $isSurveyOld && old('_survey_training_id') ? route('staff.training.survey.store', old('_survey_training_id')) : '#' }}"
+                method="POST"
+            >
+                @csrf
+                <input type="hidden" name="_form_type" value="survey">
+                <input type="hidden" name="_survey_training_id" id="survey_training_id" value="{{ $isSurveyOld ? old('_survey_training_id') : '' }}">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="surveyTrainingModalLabel">BORANG PENILAIAN LATIHAN</h5>
+                    <button
+                        type="button"
+                        class="btn btn-danger btn-sm close"
+                        data-dismiss="modal"
+                        data-bs-dismiss="modal"
+                        onclick="$('#surveyTrainingModal').modal('hide');"
+                        aria-label="Close"
+                    >
+                        &times;
+                    </button>
+                </div>
+
+                <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
+                    <div class="alert alert-light border mb-4">
+                        <div class="fw-bold" id="survey_course_title">{{ $isSurveyOld ? old('_survey_course_title') : '' }}</div>
+                        <small class="text-muted" id="survey_course_meta">{{ $isSurveyOld ? old('_survey_course_meta') : '' }}</small>
+                    </div>
+                    <input type="hidden" name="_survey_course_title" id="survey_course_title_input" value="{{ $isSurveyOld ? old('_survey_course_title') : '' }}">
+                    <input type="hidden" name="_survey_course_meta" id="survey_course_meta_input" value="{{ $isSurveyOld ? old('_survey_course_meta') : '' }}">
+
+                    @foreach ($surveySections as $section)
+                        <div class="card border mb-4">
+                            <div class="card-header bg-light">
+                                <b>{{ $section['title'] }}</b>
+                            </div>
+                            <div class="card-body">
+                                @foreach ($section['questions'] as $question)
+                                    @php
+                                        $field = $question['field'];
+                                        $oldValue = $isSurveyOld ? old($field) : null;
+                                    @endphp
+
+                                    @if (!empty($question['group_heading']))
+                                        <p class="fw-bold mb-2">{{ $question['group_heading'] }}</p>
+                                    @endif
+
+                                    <div class="form-group mb-3">
+                                        <label class="form-label d-block mb-2" @if ($question['type'] !== 'radio') for="survey_{{ $field }}" @endif>
+                                            {{ $question['label'] }}
+                                            @if ($question['required'])
+                                                <span class="text-danger">*</span>
+                                            @endif
+                                        </label>
+
+                                        @if ($question['type'] === 'radio')
+                                            <div class="d-flex flex-wrap gap-3">
+                                                @foreach ($question['options'] as $optIdx => $option)
+                                                    @php
+                                                        $inputId = 'survey_' . $field . '_' . $optIdx;
+                                                    @endphp
+                                                    <div class="form-check form-check-inline mr-3">
+                                                        <input
+                                                            class="form-check-input survey-radio"
+                                                            type="radio"
+                                                            name="{{ $field }}"
+                                                            id="{{ $inputId }}"
+                                                            value="{{ $option }}"
+                                                            {{ $oldValue === $option ? 'checked' : '' }}
+                                                            {{ $question['required'] ? 'required' : '' }}
+                                                        >
+                                                        <label class="form-check-label" for="{{ $inputId }}">
+                                                            {{ $option }}
+                                                        </label>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        @elseif ($question['type'] === 'text')
+                                            <input
+                                                type="text"
+                                                class="form-control survey-text"
+                                                id="survey_{{ $field }}"
+                                                name="{{ $field }}"
+                                                value="{{ $oldValue ?? '' }}"
+                                                {{ $question['required'] ? 'required' : '' }}
+                                            >
+                                        @else
+                                            <textarea
+                                                class="form-control survey-textarea"
+                                                id="survey_{{ $field }}"
+                                                name="{{ $field }}"
+                                                rows="3"
+                                                {{ $question['required'] ? 'required' : '' }}
+                                            >{{ $oldValue ?? '' }}</textarea>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="modal-footer">
+                    <button
+                        type="button"
+                        class="btn btn-secondary btn-sm"
+                        data-dismiss="modal"
+                        data-bs-dismiss="modal"
+                        onclick="$('#surveyTrainingModal').modal('hide');"
+                    >
+                        Batal
+                    </button>
+                    <button type="submit" class="btn btn-primary btn-sm">Simpan Penilaian</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('content')
@@ -641,6 +777,44 @@
             $('#editTrainingModal').modal('show');
         });
 
+        $(document).on('click', '.survey-training-btn', function () {
+            var btn = $(this);
+            var id = btn.data('id');
+            var surveyUrl = @json(url('/staff/training')) + '/' + id + '/survey';
+            var surveyData = btn.data('survey') || {};
+            var courseTitle = btn.data('training-name') || '';
+            var courseMeta = (btn.data('organizer') || '') + ' (' + (btn.data('start-date') || '') + ' - ' + (btn.data('end-date') || '') + ')';
+
+            $('#surveyTrainingForm').attr('action', surveyUrl);
+            $('#survey_training_id').val(id);
+            $('#survey_course_title').text(courseTitle);
+            $('#survey_course_meta').text(courseMeta);
+            $('#survey_course_title_input').val(courseTitle);
+            $('#survey_course_meta_input').val(courseMeta);
+
+            $('#surveyTrainingForm .survey-radio').prop('checked', false);
+            $('#surveyTrainingForm .survey-text, #surveyTrainingForm .survey-textarea').val('');
+
+            for (var i = 1; i <= 18; i++) {
+                var field = 'q' + i;
+                var val = surveyData[field];
+                if (val !== undefined && val !== null && val !== '') {
+                    var textInput = $('#survey_' + field);
+                    if (textInput.length) {
+                        textInput.val(val);
+                    } else {
+                        $('#surveyTrainingForm input[name="' + field + '"]').each(function () {
+                            if ($(this).val() === String(val)) {
+                                $(this).prop('checked', true);
+                            }
+                        });
+                    }
+                }
+            }
+
+            $('#surveyTrainingModal').modal('show');
+        });
+
         $(document).on('submit', '.delete-training-form', function (e) {
             var form = this;
             if ($(form).data('confirmed')) {
@@ -669,6 +843,10 @@
 
         @if ($isEditOld && old('_edit_id'))
             $('#editTrainingModal').modal('show');
+        @endif
+
+        @if ($isSurveyOld && old('_survey_training_id'))
+            $('#surveyTrainingModal').modal('show');
         @endif
     });
 </script>
