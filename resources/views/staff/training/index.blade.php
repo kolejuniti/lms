@@ -77,178 +77,48 @@
                 <div class="row">
                     <div class="col-md-12">
                         <div class="card card-primary mb-4">
-                            <div class="card-header">
-                                <h3 class="card-title">Course And Training</h3>
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h3 class="card-title mb-0">Course And Training</h3>
+                                <button
+                                    type="button"
+                                    class="btn btn-primary"
+                                    data-toggle="modal"
+                                    data-target="#createTrainingModal"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#createTrainingModal"
+                                    onclick="$('#createTrainingModal').modal('show');"
+                                >
+                                    <i class="fa fa-plus me-1"></i> Permohonan Kursus &amp; Latihan
+                                </button>
                             </div>
 
-                            <form action="{{ route('staff.training.store') }}" method="POST" id="staff-training-form">
-                                @csrf
-                                <input type="hidden" name="_form_type" value="create">
-
-                                <div class="card-body">
-                                    <div class="card mb-4 border">
-                                        <div class="card-header bg-light">
-                                            <b>User Info</b>
-                                        </div>
-                                        <div class="card-body">
-                                            <div class="row g-3">
-                                                <div class="col-md-4">
-                                                    <small class="text-muted text-uppercase d-block mb-1">Name</small>
-                                                    <div class="fw-bold">{{ $user->name }}</div>
-                                                </div>
-                                                <div class="col-md-4">
-                                                    <small class="text-muted text-uppercase d-block mb-1">No. IC / No. Passport</small>
-                                                    <div class="fw-bold">{{ $user->ic }}</div>
-                                                </div>
-                                                <div class="col-md-2 col-6">
-                                                    <small class="text-muted text-uppercase d-block mb-1">Total Trainings</small>
-                                                    <div class="fw-bold">{{ $trainings->count() }}</div>
-                                                </div>
-                                                <div class="col-md-2 col-6">
-                                                    <small class="text-muted text-uppercase d-block mb-1">Total CPD Point</small>
-                                                    <div class="fw-bold">{{ $formattedTotalCpd }}</div>
-                                                </div>
-                                            </div>
-                                        </div>
+                            <div class="card-body">
+                                <div class="card mb-0 border">
+                                    <div class="card-header bg-light">
+                                        <b>User Info</b>
                                     </div>
-
-                                    <div class="row">
-                                        <div class="col-md-12">
-                                            <div class="form-group mb-3">
-                                                <label class="form-label" for="training_name">Course Name</label>
-                                                <input
-                                                    type="text"
-                                                    class="form-control"
-                                                    id="training_name"
-                                                    name="training_name"
-                                                    value="{{ $isCreateOld ? old('training_name') : '' }}"
-                                                    required
-                                                >
+                                    <div class="card-body">
+                                        <div class="row g-3">
+                                            <div class="col-md-4">
+                                                <small class="text-muted text-uppercase d-block mb-1">Name</small>
+                                                <div class="fw-bold">{{ $user->name }}</div>
                                             </div>
-                                        </div>
-
-                                        <div class="col-md-12">
-                                            <div class="form-group mb-3">
-                                                <label class="form-label" for="organizer">Organizer</label>
-                                                <input
-                                                    type="text"
-                                                    class="form-control"
-                                                    id="organizer"
-                                                    name="organizer"
-                                                    value="{{ $isCreateOld ? old('organizer') : '' }}"
-                                                    required
-                                                >
+                                            <div class="col-md-4">
+                                                <small class="text-muted text-uppercase d-block mb-1">No. IC / No. Passport</small>
+                                                <div class="fw-bold">{{ $user->ic }}</div>
                                             </div>
-                                        </div>
-
-                                        <div class="col-md-12">
-                                            <div class="form-group mb-3">
-                                                <label class="form-label" for="training_type">Training Mode</label>
-                                                <select class="form-select" id="training_type" name="training_type" required>
-                                                    <option value="" disabled {{ !($isCreateOld && old('training_type')) ? 'selected' : '' }}>-</option>
-                                                    @foreach ($trainingTypes as $typeOption)
-                                                        <option value="{{ $typeOption }}" {{ ($isCreateOld && old('training_type') === $typeOption) ? 'selected' : '' }}>
-                                                            {{ $typeOption }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
+                                            <div class="col-md-2 col-6">
+                                                <small class="text-muted text-uppercase d-block mb-1">Total Trainings</small>
+                                                <div class="fw-bold">{{ $trainings->count() }}</div>
                                             </div>
-                                        </div>
-
-                                        <div class="col-md-6">
-                                            <div class="form-group mb-3">
-                                                <label class="form-label" for="start_date">Start Date</label>
-                                                <input
-                                                    type="date"
-                                                    class="form-control"
-                                                    id="start_date"
-                                                    name="start_date"
-                                                    value="{{ $isCreateOld ? old('start_date') : '' }}"
-                                                    required
-                                                >
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-6">
-                                            <div class="form-group mb-3">
-                                                <label class="form-label" for="end_date">End Date</label>
-                                                <input
-                                                    type="date"
-                                                    class="form-control"
-                                                    id="end_date"
-                                                    name="end_date"
-                                                    value="{{ $isCreateOld ? old('end_date') : '' }}"
-                                                    required
-                                                >
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-6">
-                                            <div class="form-group mb-3">
-                                                <label class="form-label" for="start_time">Start Time</label>
-                                                <input
-                                                    type="time"
-                                                    class="form-control"
-                                                    id="start_time"
-                                                    name="start_time"
-                                                    value="{{ $isCreateOld ? old('start_time') : '' }}"
-                                                    required
-                                                >
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-6">
-                                            <div class="form-group mb-3">
-                                                <label class="form-label" for="end_time">End Time</label>
-                                                <input
-                                                    type="time"
-                                                    class="form-control"
-                                                    id="end_time"
-                                                    name="end_time"
-                                                    value="{{ $isCreateOld ? old('end_time') : '' }}"
-                                                    required
-                                                >
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-6">
-                                            <div class="form-group mb-3">
-                                                <label class="form-label" for="year">Year</label>
-                                                <input
-                                                    type="number"
-                                                    class="form-control"
-                                                    id="year"
-                                                    name="year"
-                                                    min="1900"
-                                                    max="2100"
-                                                    value="{{ $isCreateOld ? old('year') : date('Y') }}"
-                                                    required
-                                                >
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-6">
-                                            <div class="form-group mb-3">
-                                                <label class="form-label" for="cpd_point">CPD Point</label>
-                                                <input
-                                                    type="number"
-                                                    step="0.01"
-                                                    min="0"
-                                                    class="form-control"
-                                                    id="cpd_point"
-                                                    name="cpd_point"
-                                                    value="{{ $isCreateOld ? old('cpd_point') : '' }}"
-                                                    required
-                                                >
+                                            <div class="col-md-2 col-6">
+                                                <small class="text-muted text-uppercase d-block mb-1">Total CPD Point</small>
+                                                <div class="fw-bold">{{ $formattedTotalCpd }}</div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-
-                                <div class="card-footer">
-                                    <button type="submit" class="btn btn-primary pull-right mb-2">Submit</button>
-                                </div>
-                            </form>
+                            </div>
                         </div>
 
                         <div class="card mb-3">
@@ -300,6 +170,14 @@
                                                             <i class="ti-clipboard"></i> Penilaian
                                                         </button>
 
+                                                        <a
+                                                            href="{{ route('staff.training.print', $tr->id) }}"
+                                                            target="_blank"
+                                                            class="btn btn-secondary btn-sm mr-1"
+                                                        >
+                                                            <i class="ti-printer"></i> Cetak
+                                                        </a>
+
                                                         <button
                                                             type="button"
                                                             class="btn btn-info btn-sm mr-1 edit-training-btn"
@@ -346,6 +224,176 @@
                 </div>
             </div>
         </section>
+    </div>
+</div>
+
+<div id="createTrainingModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="createTrainingModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form action="{{ route('staff.training.store') }}" method="POST" id="staff-training-form">
+                @csrf
+                <input type="hidden" name="_form_type" value="create">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createTrainingModalLabel">Permohonan Kursus &amp; Latihan</h5>
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-dismiss="modal"
+                        data-bs-dismiss="modal"
+                        onclick="$('#createTrainingModal').modal('hide');"
+                        aria-label="Close"
+                    ></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group mb-3">
+                                <label class="form-label" for="training_name">Course Name</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="training_name"
+                                    name="training_name"
+                                    value="{{ $isCreateOld ? old('training_name') : '' }}"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="form-group mb-3">
+                                <label class="form-label" for="organizer">Organizer</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="organizer"
+                                    name="organizer"
+                                    value="{{ $isCreateOld ? old('organizer') : '' }}"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="form-group mb-3">
+                                <label class="form-label" for="training_type">Training Mode</label>
+                                <select class="form-select" id="training_type" name="training_type" required>
+                                    <option value="" disabled {{ !($isCreateOld && old('training_type')) ? 'selected' : '' }}>-</option>
+                                    @foreach ($trainingTypes as $typeOption)
+                                        <option value="{{ $typeOption }}" {{ ($isCreateOld && old('training_type') === $typeOption) ? 'selected' : '' }}>
+                                            {{ $typeOption }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label" for="start_date">Start Date</label>
+                                <input
+                                    type="date"
+                                    class="form-control"
+                                    id="start_date"
+                                    name="start_date"
+                                    value="{{ $isCreateOld ? old('start_date') : '' }}"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label" for="end_date">End Date</label>
+                                <input
+                                    type="date"
+                                    class="form-control"
+                                    id="end_date"
+                                    name="end_date"
+                                    value="{{ $isCreateOld ? old('end_date') : '' }}"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label" for="start_time">Start Time</label>
+                                <input
+                                    type="time"
+                                    class="form-control"
+                                    id="start_time"
+                                    name="start_time"
+                                    value="{{ $isCreateOld ? old('start_time') : '' }}"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label" for="end_time">End Time</label>
+                                <input
+                                    type="time"
+                                    class="form-control"
+                                    id="end_time"
+                                    name="end_time"
+                                    value="{{ $isCreateOld ? old('end_time') : '' }}"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label" for="year">Year</label>
+                                <input
+                                    type="number"
+                                    class="form-control"
+                                    id="year"
+                                    name="year"
+                                    min="1900"
+                                    max="2100"
+                                    value="{{ $isCreateOld ? old('year') : date('Y') }}"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label" for="cpd_point">CPD Point</label>
+                                <input
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    class="form-control"
+                                    id="cpd_point"
+                                    name="cpd_point"
+                                    value="{{ $isCreateOld ? old('cpd_point') : '' }}"
+                                    required
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        data-dismiss="modal"
+                        data-bs-dismiss="modal"
+                        onclick="$('#createTrainingModal').modal('hide');"
+                    >
+                        Close
+                    </button>
+                    <button type="submit" class="btn btn-primary">Register</button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
@@ -840,6 +888,10 @@
                 form.submit();
             }
         });
+
+        @if ($isCreateOld)
+            $('#createTrainingModal').modal('show');
+        @endif
 
         @if ($isEditOld && old('_edit_id'))
             $('#editTrainingModal').modal('show');

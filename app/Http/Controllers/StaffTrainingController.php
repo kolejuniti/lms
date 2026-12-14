@@ -151,6 +151,23 @@ class StaffTrainingController extends Controller
     }
 
     /**
+     * Render a single-page printable view combining training data and survey.
+     */
+    public function print($id)
+    {
+        $user = $this->authenticatedActiveStaffWithIc();
+
+        $training = $this->findOwnedTrainingOrFail($id, $user->ic);
+
+        return view('staff.training.print', [
+            'user' => $user,
+            'training' => $training,
+            'survey' => $training->survey,
+            'surveySections' => TrainingSurvey::sections(),
+        ]);
+    }
+
+    /**
      * Store or update the Penilaian survey for an owned training record.
      */
     public function storeSurvey(Request $request, $id)

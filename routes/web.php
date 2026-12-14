@@ -100,6 +100,7 @@ Route::get('/admin/training/getTrainingData', [App\Http\Controllers\AdminControl
 Route::patch('/admin/training/updateTrainingData', [App\Http\Controllers\AdminController::class, 'updateTrainingData']);
 Route::post('/admin/training/storeUserTraining', [App\Http\Controllers\AdminController::class, 'storeUserTraining']);
 Route::post('/admin/training/deleteUserTraining', [App\Http\Controllers\AdminController::class, 'deleteUserTraining']);
+Route::get('/admin/training/{id}/print', [App\Http\Controllers\AdminController::class, 'printUserTraining'])->whereNumber('id')->name('admin.training.print');
 
 
 
@@ -119,6 +120,7 @@ Route::prefix('staff/training')->middleware(['auth:web'])->name('staff.training.
     Route::delete('/{id}', [App\Http\Controllers\StaffTrainingController::class, 'destroy'])->whereNumber('id')->name('destroy');
     Route::get('/{id}/survey', [App\Http\Controllers\StaffTrainingController::class, 'showSurvey'])->whereNumber('id')->name('survey.show');
     Route::post('/{id}/survey', [App\Http\Controllers\StaffTrainingController::class, 'storeSurvey'])->whereNumber('id')->name('survey.store');
+    Route::get('/{id}/print', [App\Http\Controllers\StaffTrainingController::class, 'print'])->whereNumber('id')->name('print');
 });
 Route::post('/KP/vehicle_register/store', [App\Http\Controllers\KP_Controller::class, 'storeVehicleSticker'])->name('kp.vehicle_sticker.store');
 Route::delete('/KP/vehicle_register/{id}', [App\Http\Controllers\KP_Controller::class, 'deleteVehicleSticker'])->name('kp.vehicle_sticker.delete');

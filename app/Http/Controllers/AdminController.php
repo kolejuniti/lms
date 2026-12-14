@@ -2155,6 +2155,21 @@ class AdminController extends Controller
 
     }
 
+    public function printUserTraining($id)
+    {
+        $training = \App\Models\UserTraining::with('survey')->findOrFail($id);
+        $user = DB::table('users')->where('ic', $training->user_ic)->first();
+
+        abort_if(!$user, 404);
+
+        return view('staff.training.print', [
+            'user' => $user,
+            'training' => $training,
+            'survey' => $training->survey,
+            'surveySections' => \App\Models\TrainingSurvey::sections(),
+        ]);
+    }
+
     public function getTrainingData()
     {
 
