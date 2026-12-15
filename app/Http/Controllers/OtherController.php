@@ -159,7 +159,7 @@ class OtherController extends Controller
             ['status', '!=', 3]
         ])->sum('total_mark');
 
-        $maxMark = $percentage->mark_percentage;
+        $maxMark = $percentage ? $percentage->mark_percentage : null;
 
         //dd($folder);
 

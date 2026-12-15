@@ -124,8 +124,11 @@ div.form-actions.btn-group > button{
                                     </div>
                                     <div class="col-md-3 mb-4">
                                         <label for="total-marks" class="form-label "><strong>Total Marks</strong><span> (%)</span></label>
-                                        <input type="number" id="total-marks" name="marks" class="form-control" max="{{ $maxMark }}"
+                                        <input type="number" id="total-marks" name="marks" class="form-control" @if(!is_null($maxMark)) max="{{ $maxMark }}" @endif
                                         value="{{ empty($data['other']->total_mark) ? "" : $data['other']->total_mark }}" required>
+                                        @if(is_null($maxMark))
+                                            <small class="text-danger">Mark percentage for this assessment has not been set yet.</small>
+                                        @endif
                                     </div>
                                 </div>
                                 <div class="row col-md-12">
