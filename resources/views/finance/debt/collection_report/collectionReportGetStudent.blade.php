@@ -35,6 +35,12 @@
                                 Amount Payment
                             </th>
                             <th>
+                                Fine / Summons
+                            </th>
+                            <th>
+                                Convo Fee
+                            </th>
+                            <th>
                                 Total Arrears
                             </th>
                         </tr>
@@ -43,6 +49,8 @@
                         @php
                         $sum = 0;
                         $sum2 = 0;  
+                        $totalFine = 0;
+                        $totalConvo = 0;
                         $total = 0; 
                         @endphp
                         @foreach ($data['student'] as $key => $std)
@@ -95,12 +103,19 @@
                                     @endif
                                 </td>
                                 <td>
+                                    {{ number_format($data['fine'][$key] ?? 0, 2) }}
+                                </td>
+                                <td>
+                                    {{ number_format($data['convo_fee'][$key] ?? 0, 2) }}
+                                </td>
+                                <td>
                                     {{ number_format($data['total_balance'][$key], 2) }}
                                 </td>
 
                                 @php
                                     $sum += $data['latest'][$key]->amount;
-
+                                    $totalFine += $data['fine'][$key] ?? 0;
+                                    $totalConvo += $data['convo_fee'][$key] ?? 0;
                                     $total += $data['total_balance'][$key];
                                 @endphp
                             </tr>
@@ -119,6 +134,12 @@
                             </td>
                             <td>
                                 {{ number_format($sum2, 2) }}
+                            </td>
+                            <td>
+                                {{ number_format($totalFine, 2) }}
+                            </td>
+                            <td>
+                                {{ number_format($totalConvo, 2) }}
                             </td>
                             <td>
                                 {{ number_format($total, 2) }}
